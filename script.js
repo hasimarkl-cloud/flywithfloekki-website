@@ -176,3 +176,40 @@ if (servicesMenu) {
     }
   });
 }
+
+// Optik: Kopfzeilen-Schatten beim Scrollen + sanftes Einblenden der Abschnitte.
+(function () {
+  const header = document.querySelector('.site-header');
+  const onScroll = () => {
+    if (header) header.classList.toggle('scrolled', window.scrollY > 10);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  if (!('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const targets = document.querySelectorAll(
+    '.section-heading, .intro-grid, .card, .portfolio-card, .wko-video-card, ' +
+    '.reference-row div, .testimonial-card, .project-proof, .about-profile, ' +
+    '.equipment-panel, .price-grid, .contact > div, .contact-form'
+  );
+  if (!targets.length) return;
+
+  document.documentElement.classList.add('js-reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        setTimeout(() => { entry.target.style.transitionDelay = ''; }, 950);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  targets.forEach((el, i) => {
+    el.classList.add('reveal');
+    el.style.transitionDelay = (i % 3) * 70 + 'ms';
+    observer.observe(el);
+  });
+})();
